@@ -193,6 +193,11 @@ td.s3{font-variant-numeric:tabular-nums}
 .pbx .pdt td:nth-child(3){font-size:11.5px;color:inherit;min-width:0}
 .pbx .pdt td.n b{color:var(--c);font-size:13.5px}
 .pbx .pz{text-align:center;padding:14px}
+.pbx .pdt td:first-child{white-space:normal;overflow-wrap:anywhere}.eqcs{display:flex;flex-wrap:wrap;gap:4px}.eqc{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--bd);border-radius:6px;padding:1px 3px 1px 7px;background:#fff;font-size:11.5px;color:var(--fg);white-space:nowrap;cursor:default}
+.eqc.rep{border-color:color-mix(in srgb,var(--bad) 45%,var(--bd));box-shadow:0 0 0 1px color-mix(in srgb,var(--bad) 25%,transparent)}
+.eqc i,.eqlg i{font-style:normal;font-weight:800;font-size:10.5px;min-width:17px;text-align:center;border-radius:4px;padding:0 4px;line-height:16px}
+i.r{background:var(--bad);color:#fff}i.g{background:#e3e9f1;color:#45556b}i.a{background:#d98a00;color:#fff}i.a2{background:#fdf0d5;color:#8a5a00}i.b{background:var(--hfe-blue,#1d5fa8);color:#fff}
+.eqlg{font-weight:400;text-transform:none;letter-spacing:0;margin-left:8px;font-size:10.5px;color:var(--mut)}.eqlg i{margin:0 2px}
 .pch{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#eef2f7;color:var(--mut);white-space:nowrap}
 .pch.r{background:color-mix(in srgb,var(--bad) 13%,#fff);color:var(--bad)}.pch.a{background:#fdf0d5;color:#8a5a00}.pch.b{background:#e3edf9;color:var(--hfe-blue,#1d5fa8)}
 
@@ -402,11 +407,15 @@ function step(d){const W=V.weeks;let i=W.findIndex(k=>k.key===V.cut);if(i<0)i=W.
 function paint(t){const a=D.acts[+t.parentNode.dataset.r],k=+t.dataset.k,cur=a.cells[k]||0,e=V.brush==='e',nv=V.brush==='c'?(cur+1)%5:e?(cur===0?3:cur===1?2:4):+V.brush;
 P.stale=true;if(nv)a.cells[k]=nv;else delete a.cells[k];if(nv===4)a.ex[k]=cur===4?(a.ex[k]||1)+(e?1:0):1;else delete a.ex[k];
 t.className=cls(nv,k)+(t.classList.contains('ms')?' ms':'');t.textContent=nv===4?a.ex[k]:'';reRow(t.parentNode,a);refresh()}
-function pdGroups(t){const g={};V.pl.filter(o=>t==='l'?o.t==='l':t==='e'?o.t==='e':(o.t==='x'||o.t==='v')).forEach(o=>{const n=o.a.name,q=g[n]||(g[n]={n,c:0,v:0,at:0,ad:0,eq:new Set(),wk:new Set()});q.c+=t==='e'?o.c:1;if(o.t==='v')q.v++;if(t==='l'){if(o.e<o.k)q.ad++;else q.at++}q.eq.add(o.a.cod||'');(t==='e'?o.w:[o.k]).forEach(k=>q.wk.add(k%100))});return Object.values(g).sort((x,y)=>y.c-x.c||x.n.localeCompare(y.n))}
+function pdGroups(t){const g={};V.pl.filter(o=>t==='l'?o.t==='l':t==='e'?o.t==='e':(o.t==='x'||o.t==='v')).forEach(o=>{const n=o.a.name,q=g[n]||(g[n]={n,c:0,v:0,at:0,ad:0,eq:new Set(),em:{},wk:new Set()});q.c+=t==='e'?o.c:1;if(o.t==='v')q.v++;if(t==='l'){if(o.e<o.k)q.ad++;else q.at++}const ec=o.a.cod||'—';q.eq.add(o.a.cod||'');const m=q.em[ec]||(q.em[ec]={a:0,b:0,wa:[],wb:[]});if(t==='e'){m.b+=o.c;m.wb.push(...o.w.map(k=>k%100))}else if(t==='l'){if(o.e<o.k){m.b++;m.wb.push(o.k%100+'→'+o.e%100)}else{m.a++;m.wa.push(o.k%100+'→'+o.e%100)}}else if(o.t==='v'){m.a++;m.wa.push(o.k%100)}else{m.b++;m.wb.push(o.k%100)}(t==='e'?o.w:[o.k]).forEach(k=>q.wk.add(k%100))});return Object.values(g).sort((x,y)=>y.c-x.c||x.n.localeCompare(y.n))}
+function eqChips(t,q){const L={x:['no recuperable','recuperable'],l:['atrasada ↷','adelantada ↶'],e:['','extra']}[t],cl={x:['r','g'],l:['a','a2'],e:['','b']}[t],so=(a,b)=>a.localeCompare(b,'es',{numeric:true});
+ return`<div class="eqcs">${Object.entries(q.em).sort((x,y)=>(y[1].a-x[1].a)||(y[1].a+y[1].b-x[1].a-x[1].b)||so(x[0],y[0])).map(([e,m])=>{const tt=[m.a?`${m.a} ${L[0]}${m.a>1?'s':''} (sem ${m.wa.join(', ')})`:'',m.b?`${m.b} ${L[1]}${m.b>1&&t!=='l'?'s':''} (sem ${m.wb.join(', ')})`:''].filter(Boolean).join(' · ');
+ return`<span class="eqc${m.a>1||(t!=='x'&&m.b>1)?' rep':''}" title="${esc(e)}: ${esc(tt)}"><span>${esc(e)}</span>${m.a?`<i class="${cl[0]}">${m.a}</i>`:''}${m.b?`<i class="${cl[1]}">${m.b}</i>`:''}</span>`}).join('')}</div>`}
 function pdHtml(){const nx=V.pl.filter(o=>o.t==='x'||o.t==='v'),lt=V.pl.filter(o=>o.t==='l'),xe=V.pl.filter(o=>o.t==='e'),nv=nx.filter(o=>o.t==='v').length,la=lt.filter(o=>o.e<o.k).length,ne=xe.reduce((n,o)=>n+o.c,0),wl=s=>[...s].sort((a,b)=>(a<27?a+53:a)-(b<27?b+53:b)).join(', '),
  dt={x:q=>[q.v?`<span class="pch r">${q.v} no recup.</span>`:'',q.c-q.v?`<span class="pch">${q.c-q.v} recup.</span>`:''].join(' '),l:q=>[q.at?`<span class="pch a">${q.at} ↷</span>`:'',q.ad?`<span class="pch a">${q.ad} ↶</span>`:''].join(' '),e:q=>`<span class="pch b">${q.eq.size>1?q.eq.size+' equipos':'1 equipo'}</span>`},
  hw={x:'Semanas programadas',l:'Semanas programadas',e:'Semanas ejecutadas'},vh={x:'Veces',l:'Veces',e:'Extra'},
- tb=(t,rows)=>`<table class="pdt"><colgroup><col style="width:34%"><col style="width:7%"><col style="width:12%"><col style="width:27%"><col style="width:20%"></colgroup><thead><tr><th>Actividad</th><th class="n">${vh[t]}</th><th>Detalle</th><th>Equipos</th><th>${hw[t]}</th></tr></thead><tbody>${rows.map(q=>`<tr><td>${esc(q.n)}</td><td class="n"><b>${q.c}</b></td><td>${dt[t](q)}</td><td class="pq">${esc([...q.eq].filter(Boolean).join(', '))}</td><td class="pq">${wl(q.wk)}</td></tr>`).join('')||'<tr><td colspan="5" class="mut pz">Ninguna</td></tr>'}</tbody></table>`,
+ eh={x:'Equipos <span class="eqlg"><i class="r">n</i> no recuperables · <i class="g">n</i> recuperables</span>',l:'Equipos <span class="eqlg"><i class="a">n</i> atrasadas ↷ · <i class="a2">n</i> adelantadas ↶</span>',e:'Equipos <span class="eqlg"><i class="b">n</i> ejecuciones extra</span>'},
+ tb=(t,rows)=>`<table class="pdt"><colgroup><col style="width:27%"><col style="width:6%"><col style="width:12%"><col style="width:38%"><col style="width:17%"></colgroup><thead><tr><th>Actividad</th><th class="n">${vh[t]}</th><th>Detalle</th><th>${eh[t]}</th><th>${hw[t]}</th></tr></thead><tbody>${rows.map(q=>`<tr><td>${esc(q.n)}</td><td class="n"><b>${q.c}</b></td><td>${dt[t](q)}</td><td class="pq">${eqChips(t,q)}</td><td class="pq">${wl(q.wk)}</td></tr>`).join('')||'<tr><td colspan="5" class="mut pz">Ninguna</td></tr>'}</tbody></table>`,
  bx=(c,n,ti,su,t)=>`<section class="pbx ${c}"><header><span class="pbn">${n}</span><div><b>${ti}</b><small>${su}</small></div></header>${tb(t,pdGroups(t))}</section>`;
  return`<div class="pdp"><div class="pdh"><div><b>Detalle de pendientes hasta la semana ${V.cut%100}</b><span class="mut">Una programada se da por cumplida si se ejecutó entre su programación anterior y la siguiente; cada ejecución cubre una sola programada, la más cercana.</span></div><button type="button" class="btn2 sm" id="kdx">Descargar detalle (.xlsx)</button></div><div class="pdg">`
  +bx('r',nx.length,'No se hicieron',`${nv} ya no recuperables · ${nx.length-nv} aún recuperables antes de su siguiente programación`,'x')
@@ -647,14 +656,14 @@ async function pgBuild(){const WB=new ExcelJS.Workbook();WB.creator='Plan de man
  // ---- Hoja WK (formato del área: bloque de presupuesto + labores)
  const AF={name:'Aptos Narrow',size:11},AB={...AF,bold:true},AW={...AB,color:{argb:'FFFFFFFF'}},ARd={...AB,color:{argb:'FFFF0000'}},C={dk:'215F9A',ce:'C1E5F5',ej:'C2F1C8',pp:'F2CFEE',or:'FFC000',ye:'FFFF00',fe:'DCEAF7',pr:'B4E5A2',mt:'FBE3D6'},TA={EVALUACIONES:'FFFF00',CAPEX:'00B050',MC:'FFC7CE',PLAN:'F2AA84',NO_PLAN:'9FD8F1',MP:'F2CFEE'};
  const tn={style:'thin'},tk={style:'thick'},md={style:'medium'},bx=(t,l,b,r)=>({top:t,left:l,bottom:b,right:r}),ND=Math.max(6,P.nd),pc=[],ec=[];for(let d=0;d<ND;d++){pc.push(7+d*2);ec.push(8+d*2)}const cTP=7+ND*2,cTE=cTP+1,cMA=cTP+2,L=n=>cN(n-1),DN=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
- const A=WB.addWorksheet('WK'+P.w,{views:[{state:'frozen',xSplit:2,ySplit:19}],properties:{tabColor:{argb:'FF'+C.dk}}});
- [15.9,42.6,10,13,20,7,...Array(ND*2).fill(6.6),9,9,30].forEach((w,i)=>A.getColumn(i+1).width=w);
+ const A=WB.addWorksheet('WK'+P.w,{properties:{tabColor:{argb:'FF'+C.dk}}});
+ [15.9,42.6,10,13,20,7,...Array(ND*2).fill(6.6)].forEach((w,i)=>A.getColumn(i+1).width=w);
  const cell=(r,c,v,o={})=>{const k=A.getCell(r,c);if(v!==undefined)k.value=v;if(o.f)k.font=o.f;if(o.bg)k.fill=fl(o.bg);k.alignment=o.al||{horizontal:'center',vertical:'middle'};if(o.b)k.border=o.b;if(o.nf)k.numFmt=o.nf;return k},mg=(r1,c1,r2,c2)=>A.mergeCells(r1,c1,r2,c2);
  // Encabezado (filas 2-4)
  mg(2,1,4,2);cell(2,1,'PROGRAMA SEMANAL',{f:AW,bg:C.dk});cell(2,3,'Actualización',{f:AW,bg:C.dk});mg(2,3,2,4);cell(3,3,new Date().toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}),{f:AW,bg:C.dk});mg(3,3,4,4);
  mg(2,5,4,5);cell(2,5,P.w,{f:AB,bg:C.or});cell(2,6,P.y,{f:AB,bg:C.or});mg(2,6,3,6);cell(4,6,'PPT',{f:AB,bg:C.pp});
  for(let d=0;d<ND;d++){mg(2,pc[d],2,ec[d]);cell(2,pc[d],DN[d],{f:AW,bg:C.dk});mg(3,pc[d],3,ec[d]);cell(3,pc[d],dd(d),{f:{...AB,size:10},nf:'dd/mm/yyyy'});cell(4,pc[d],'PLAN',{f:{...AB,size:10},bg:C.ce});cell(4,ec[d],'EJEC',{f:{...AB,size:10},bg:C.ej})}
- mg(2,cTP,4,cTP);cell(2,cTP,'TOTAL\nPLAN',{f:AW,bg:C.dk,al:{...CEN}});mg(2,cTE,4,cTE);cell(2,cTE,'TOTAL\nEJEC',{f:AW,bg:C.dk,al:{...CEN}});mg(2,cMA,4,cMA);cell(2,cMA,'MATERIALES',{f:AW,bg:C.dk});
+
  // Bloque de presupuesto (filas 5-18)
  const ROW={},gRow=[];let rr=6;PPT.forEach((G,g)=>{gRow[g]=rr;rr++;G.r.forEach((r,i)=>{ROW[g+'_'+i]=rr;rr++})});const rAct=rr;// = 19: encabezado y total de labores
  mg(5,1,5,4);cell(5,1,'TOTAL DE JORNALES',{f:AB});
@@ -673,13 +682,12 @@ async function pgBuild(){const WB=new ExcelJS.Workbook();WB.creator='Plan de man
  // Encabezado de labores (fila 19) = total de labores del día
  ['TIPO','LABORES DE MANTENIMIENTO','SECTOR','RESPONSABLE','ORIGEN','JOR.'].forEach((v,i)=>cell(rAct,i+1,v,{f:AW,bg:C.dk}));
  let r=rAct+1,last=rAct,lastArea=null;const r0=r;
- ord.forEach(i=>{const x=R[i];if(P.grp==='a'&&x.area!==lastArea){lastArea=x.area;mg(r,1,r,cMA);cell(r,1,x.area,{f:AB,bg:C.fe,al:{horizontal:'left',vertical:'middle'}});r++}
-  const B=bx(tn,tn,tn,tn);[x.tipo,x.name,x.sec||'',x.resp,olab(x),x.a?jrOf(x.a):(x.jr||'')].forEach((v,j)=>cell(r,j+1,v,{f:AF,b:B,bg:j===0?(TA[x.tipo]||null):null,al:{vertical:'middle',horizontal:j===2||j===5?'center':'left'},nf:j===5?'0.##':undefined}));
-  for(let d=0;d<ND;d++){const v=x.d[d]||0,on=v>0||(x.dy&&x.dy[d]);cell(r,pc[d],v>0?Math.round(v*100)/100:null,{f:on?AB:AF,bg:on?'7FBFE3':C.ce,b:bx(null,tn,tn,tn),nf:'0.##'});cell(r,ec[d],null,{f:ARd,b:bx(null,tn,tn,tn)})}
-  cell(r,cTP,{formula:`SUM(${pc.map(c=>L(c)+r).join(',')})`},{f:AB,b:B,nf:'0.##'});cell(r,cTE,{formula:`SUM(${ec.map(c=>L(c)+r).join(',')})`},{f:ARd,b:B,nf:'0.##'});
-  const mt=matTxt(x);cell(r,cMA,mt,{f:{...AF,italic:!/mat\./.test(mt),color:{argb:/mat\./.test(mt)?'FF000000':'FF7B8794'}},b:B,al:{horizontal:'left',vertical:'middle'}});last=r;r++});
+ ord.forEach(i=>{const x=R[i];if(P.grp==='a'&&x.area!==lastArea){lastArea=x.area;mg(r,1,r,ec[ND-1]);cell(r,1,x.area,{f:AB,bg:C.fe,al:{horizontal:'left',vertical:'middle'}});r++}
+  const B=bx(tn,tn,tn,tn);[x.tipo,x.name,x.sec||'',x.resp,olab(x),x.a?jrOf(x.a):(x.jr||'')].forEach((v,j)=>cell(r,j+1,v,{f:AF,b:B,bg:j===0?(TA[x.tipo]||null):null,al:{vertical:'middle',horizontal:j===2||j===5?'center':'left'},nf:j===5?'General':undefined}));
+  for(let d=0;d<ND;d++){const v=x.d[d]||0,on=v>0||(x.dy&&x.dy[d]);cell(r,pc[d],v>0?Math.round(v*100)/100:null,{f:on?AB:AF,bg:on?'7FBFE3':C.ce,b:bx(null,tn,tn,tn),nf:'General'});cell(r,ec[d],null,{f:ARd,b:bx(null,tn,tn,tn)})}
+  last=r;r++});
  for(let d=0;d<ND;d++){cell(rAct,pc[d],{formula:`SUM(${L(pc[d])}${r0}:${L(pc[d])}${Math.max(r0,last)})`},{f:AB,bg:C.ce,b:bx(tk,tk,tk,tn)});cell(rAct,ec[d],{formula:`SUM(${L(ec[d])}${r0}:${L(ec[d])}${Math.max(r0,last)})`},{f:ARd,bg:C.ej,b:bx(tk,tn,tk,tn)})}
- cell(rAct,cTP,{formula:`SUM(${L(cTP)}${r0}:${L(cTP)}${Math.max(r0,last)})`},{f:AW,bg:C.dk,nf:'0.##'});cell(rAct,cTE,{formula:`SUM(${L(cTE)}${r0}:${L(cTE)}${Math.max(r0,last)})`},{f:AW,bg:C.dk,nf:'0.##'});cell(rAct,cMA,'MATERIALES',{f:AB,bg:C.or});
+
  [2,3,4].forEach(q=>A.getRow(q).height=16);
  r=0;
  // ---- Hoja GANTT
@@ -690,9 +698,9 @@ async function pgBuild(){const WB=new ExcelJS.Workbook();WB.creator='Plan de man
  ord.forEach(i=>{const x=R[i];if(P.grp==='a'&&x.area!==lastArea){lastArea=x.area;G.mergeCells(r,1,r,14);const c=G.getCell(r,1);c.value=x.area;c.font=FB;c.fill=fl('D8E5F4');r++}
   const ix=dyi(x),s0=ix.length?ix[0]:-1,e0=ix.length?ix.at(-1):-1,tj=Math.round(x.d.reduce((a,b)=>a+b,0)*100)/100;
   [x.tipo,x.name,x.resp,x.sec||'',s0>=0?xs(dd(s0)):'',e0>=0?xs(dd(e0)):'',x.a?jrOf(x.a):(x.jr||tj)].forEach((v,j)=>{const c=G.getCell(r,j+1);c.value=v;c.font=F;c.border=BD;c.alignment={vertical:'middle',horizontal:j>=3?'center':'left'};if(j===4||j===5){c.numFmt='dd/mm/yyyy'}});
-  x.d.forEach((v,d)=>{const c=G.getCell(r,8+d);c.border=BD;c.alignment=CEN;if(s0>=0&&d>=s0&&d<=e0){c.fill=fl(v>0?'215F9A':'9DC3E6');if(v>0){c.value=Math.round(v*100)/100;c.font={...F,bold:true,color:{argb:'FFFFFFFF'}};c.numFmt='0.##'}}});last=r;r++});
+  x.d.forEach((v,d)=>{const c=G.getCell(r,8+d);c.border=BD;c.alignment=CEN;if(s0>=0&&d>=s0&&d<=e0){c.fill=fl(v>0?'215F9A':'9DC3E6');if(v>0){c.value=Math.round(v*100)/100;c.font={...F,bold:true,color:{argb:'FFFFFFFF'}};c.numFmt='General'}}});last=r;r++});
  G.mergeCells(r,1,r,7);const gt=G.getCell(r,1);gt.value='PERSONAL ADICIONAL (peróxido)';gt.font=FH;gt.fill=fl('1D5FA8');gt.alignment={horizontal:'right'};
- for(let d=0;d<7;d++){const k=G.getCell(r,8+d),n=ord.reduce((s,i)=>s+R[i].d[d],0);k.value={formula:`SUM(${cN(7+d)}${gl}:${cN(7+d)}${last})`,result:Math.round(n*100)/100};k.font=FH;k.fill=fl('1D5FA8');k.alignment=CEN;k.numFmt='0.##'}
+ for(let d=0;d<7;d++){const k=G.getCell(r,8+d),n=ord.reduce((s,i)=>s+R[i].d[d],0);k.value={formula:`SUM(${cN(7+d)}${gl}:${cN(7+d)}${last})`,result:Math.round(n*100)/100};k.font=FH;k.fill=fl('1D5FA8');k.alignment=CEN;k.numFmt='General'}
  r+=2;[['9DC3E6','Día programado (lo hace la cuadrilla fija)'],['215F9A','Día con personal adicional (el número indica cuántos)']].forEach(([k,t])=>{const a=G.getCell(r,2);a.value=t;a.font=F;G.getCell(r,1).fill=fl(k);r++});
  // ---- Hoja MATERIALES
  const Mt=WB.addWorksheet('MATERIALES WK'+P.w,{views:[{state:'frozen',ySplit:3}]});[14,44,7,9,12,12,12,12,13,18].forEach((w,i)=>Mt.getColumn(i+1).width=w);
@@ -1051,4 +1059,4 @@ function cvDraw(){const host=$('#cvk'),p=$('#cvp');if(!host)return;const d=CV.d;
  if(CV.open){const rows=CV.mode==='w'?wr:all;p.innerHTML=`<div class="card" style="margin:0 0 12px"><h2>${CV.mode==='w'?'Correctivos de la semana '+wl+' ('+fx(rows.length,0)+')':'Correctivos de la campaña '+CV.se+' ('+fx(rows.length,0)+')'} <span class="mut" style="font-weight:400">· toca una orden para ver sus materiales</span></h2><div id="cvl"></div></div>`;cvTable($('#cvl'),rows,{wk:CV.mode==='c'})}else if(p)p.innerHTML=''}
 
 $('#rutb').onclick=()=>{const h=$('#rutp');h.hidden=!h.hidden;rutPanel()};$('#jrb').onclick=()=>{const h=$('#jrp');h.hidden=!h.hidden;jrPanel()};$('#hmenu').addEventListener('click',e=>{if(e.target.closest('.hm label,.hm button'))setTimeout(()=>$('#hmenu').open=false,50)});recEvents();ghInit();ghEvents();shEvents();ghLoad();stkLoadShared();shBoot();$('#xpl').onclick=planDownload;$('#spub').onclick=async()=>{const e=$('#pmsg');try{e.textContent='Publicando…';const r=await sapPublish();CV.k='';CV.ready=false;CV.d=null;try{cvUpdate()}catch(_){}mMsg();e.textContent+=' Publicado → '+r.join(' · ')+'.'}catch(x){e.textContent='No se publicó: '+x.message}};mMsg();
-</script></main><div style="position:fixed;left:8px;bottom:4px;font:10px system-ui;color:#8aa0b8;opacity:.8;z-index:5;pointer-events:none">versión de la app: 28-nov-2026 · v</div></body></html>
+</script></main><div style="position:fixed;left:8px;bottom:4px;font:10px system-ui;color:#8aa0b8;opacity:.8;z-index:5;pointer-events:none">versión de la app: 30-nov-2026 · w</div></body></html>
